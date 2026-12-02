@@ -38,6 +38,7 @@ message CreateMarketRequest{
     (buf.validate.field).string.min_len = 1,
     (buf.validate.field).string.max_len = 255
   ];
+  // replace with permissionid
   common.v1.UserPermission permission = 2;
 }
 

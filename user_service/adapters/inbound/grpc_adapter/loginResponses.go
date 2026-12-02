@@ -49,6 +49,7 @@ func (s *Server) LogOut(ctx context.Context, _ *emptypb.Empty) (*emptypb.Empty, 
 	s.requestsInProgressCounter.Add(1)
 	defer s.requestsInProgressCounter.Add(-1)
 
+	// TODO use sessionkey
 	rawUserID := ctx.Value(models.UserdataKey)
 	if rawUserID == nil {
 		zap.L().Info("attempted to log out without an access token")

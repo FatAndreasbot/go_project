@@ -41,6 +41,7 @@ func (h *GroupRequestHandlerImpl) CreateGroup(ctx context.Context, groupName str
 		return nil, domainerrors.IdempotencyFail
 	}
 
+	// TODO check Idempotency within transaction
 	newGroup, err := h.groupRepository.CreateGroup(
 		ctx,
 		groupName,

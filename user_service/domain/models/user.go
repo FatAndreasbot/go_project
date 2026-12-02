@@ -6,6 +6,8 @@ import (
 	"github.com/google/uuid"
 )
 
+// TODO remove passwordhash
+// create a port for credentialchecks
 type User struct {
 	ID           uuid.UUID
 	Email        string

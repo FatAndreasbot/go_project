@@ -110,6 +110,8 @@ func (h *UserRequestsHandlerImpl) DeleteUser(ctx context.Context, userToDeleteID
 }
 
 func (h *UserRequestsHandlerImpl) UpdatePassword(ctx context.Context, userID uuid.UUID, oldPassword, newPassword string) error {
+
+	// TODO check the password in the new auth usecase
 	oldPasswordHash, err := h.encrypter.EncryptPassword(oldPassword)
 	if err != nil {
 		zap.L().Error(err.Error())

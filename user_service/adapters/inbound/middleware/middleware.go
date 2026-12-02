@@ -80,6 +80,8 @@ func (mg *MiddlewareGenerator) GetPermissionFunction(
 	publicMethods []string,
 ) models.Interceptor {
 	return func(ctx context.Context) (context.Context, error) {
+		// TODO read JWT for permission check instead of DB or cache
+
 		method, err := mg.getEndpoint(ctx)
 		if err != nil {
 			return ctx, err

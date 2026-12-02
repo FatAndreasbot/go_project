@@ -24,6 +24,7 @@ func (se redisStorageElement) MarshalBinary() (data []byte, err error) {
 }
 
 func unmarshalStorageElement(data string) (*redisStorageElement, error) {
+	// TODO init pointer
 	var storageElement *redisStorageElement
 	err := json.Unmarshal([]byte(data), storageElement)
 	if err != nil {

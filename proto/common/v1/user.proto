@@ -65,10 +65,6 @@ message UserDataForUpdate{
   ];
 }
 
-message PrivateUserData{
-  UserData public_data = 1;
-}
-
 message UserPermission{
   string permission_id = 1 [
     (buf.validate.field).string = {
