@@ -52,7 +52,7 @@ func (h *LoginRequestsHandlerImpl) Login(ctx context.Context, email, password st
 		return nil, DBError
 	}
 
-	err = h.passwordEncrypter.CheckPassword(password, user)
+	err = h.passwordEncrypter.CheckPassword(password, user.PasswordHash)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return nil, domainerrors.InvalidCredentials

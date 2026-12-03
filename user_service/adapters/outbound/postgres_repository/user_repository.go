@@ -196,17 +196,10 @@ func (adp *UserPersistanceAdapter) DeleteUser(ctx context.Context, userID uuid.U
 	return tx.Commit()
 }
 
-func (adp *UserPersistanceAdapter) UpdatePassword(ctx context.Context, userID uuid.UUID, oldPasswordHash, newPasswordHash string) error {
+func (adp *UserPersistanceAdapter) UpdatePassword(ctx context.Context, userID uuid.UUID, newPasswordHash string) error {
 	tx, err := adp.conn.BeginTx(ctx, nil)
 	if err != nil {
 		return err
-	}
-	userData, err := adp.q.WithTx(tx).GetUserDataByID(ctx, userID)
-	if err != nil {
-		return err
-	}
-	if userData.PasswordHash != oldPasswordHash {
-		return domainerrors.InvalidCredentials
 	}
 
 	_, err = adp.q.WithTx(tx).UpdatePassword(ctx, sqlc_gen.UpdatePasswordParams{

@@ -111,11 +111,16 @@ func (h *UserRequestsHandlerImpl) DeleteUser(ctx context.Context, userToDeleteID
 
 func (h *UserRequestsHandlerImpl) UpdatePassword(ctx context.Context, userID uuid.UUID, oldPassword, newPassword string) error {
 
-	// TODO check the password in the new auth usecase
-	oldPasswordHash, err := h.encrypter.EncryptPassword(oldPassword)
+	user, err := h.userRepository.GetUserByID(ctx, userID)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return errors.New("unexpeced error")
+	}
+
+	err = h.encrypter.CheckPassword(oldPassword, user.PasswordHash)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return domainerrors.InvalidCredentials
 	}
 	newPasswordHash, err := h.encrypter.EncryptPassword(newPassword)
 	if err != nil {
@@ -123,7 +128,7 @@ func (h *UserRequestsHandlerImpl) UpdatePassword(ctx context.Context, userID uui
 		return errors.New("unexpeced error")
 	}
 
-	err = h.userRepository.UpdatePassword(ctx, userID, oldPasswordHash, newPasswordHash)
+	err = h.userRepository.UpdatePassword(ctx, userID, newPasswordHash)
 	if err != nil {
 		if errors.Is(err, domainerrors.InvalidCredentials) {
 			return err
