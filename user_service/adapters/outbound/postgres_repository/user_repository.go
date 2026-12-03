@@ -34,11 +34,10 @@ func (adp *UserPersistanceAdapter) GetUserByEmail(ctx context.Context, email str
 	}
 
 	return &models.User{
-		ID:           userData.ID,
-		Email:        userData.Email,
-		PasswordHash: userData.PasswordHash,
-		GroupID:      userData.GroupID,
-		CreatedAt:    userData.CreatedAt,
+		ID:        userData.ID,
+		Email:     userData.Email,
+		GroupID:   userData.GroupID,
+		CreatedAt: userData.CreatedAt,
 	}, nil
 }
 
@@ -49,11 +48,10 @@ func (adp *UserPersistanceAdapter) GetUserByID(ctx context.Context, userID uuid.
 	}
 
 	return &models.User{
-		ID:           userData.ID,
-		Email:        userData.Email,
-		PasswordHash: userData.PasswordHash,
-		GroupID:      userData.GroupID,
-		CreatedAt:    userData.CreatedAt,
+		ID:        userData.ID,
+		Email:     userData.Email,
+		GroupID:   userData.GroupID,
+		CreatedAt: userData.CreatedAt,
 	}, nil
 }
 
@@ -71,11 +69,10 @@ func (adp *UserPersistanceAdapter) GetUsers(ctx context.Context, cursor models.C
 
 	for _, userRecord := range userData {
 		userList = append(userList, &models.User{
-			ID:           userRecord.ID,
-			Email:        userRecord.Email,
-			PasswordHash: userRecord.PasswordHash,
-			GroupID:      userRecord.GroupID,
-			CreatedAt:    userRecord.CreatedAt,
+			ID:        userRecord.ID,
+			Email:     userRecord.Email,
+			GroupID:   userRecord.GroupID,
+			CreatedAt: userRecord.CreatedAt,
 		})
 	}
 
@@ -94,11 +91,9 @@ func (adp *UserPersistanceAdapter) CreateUser(ctx context.Context, userData *mod
 		GroupID: userData.GroupID,
 	}
 
-	user.PasswordHash = passwordHash
-
 	dbData, err := adp.q.WithTx(tx).CreateUser(ctx, sqlc_gen.CreateUserParams{
 		Email:          user.Email,
-		PasswordHash:   user.PasswordHash,
+		PasswordHash:   passwordHash,
 		GroupID:        user.GroupID,
 		IdempotencyKey: userData.IdempotencyKey,
 	})
@@ -194,4 +189,13 @@ func (adp *UserPersistanceAdapter) UpdatePassword(ctx context.Context, userID uu
 	}
 
 	return tx.Commit()
+}
+
+func (adp *UserPersistanceAdapter) GetPasswordHash(ctx context.Context, userID uuid.UUID) (string, error) {
+	userdata, err := adp.q.GetUserDataByID(ctx, userID)
+	if err != nil {
+		return "", err
+	}
+
+	return userdata.PasswordHash, nil
 }

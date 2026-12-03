@@ -105,13 +105,13 @@ func (h *UserRequestsHandlerImpl) DeleteUser(ctx context.Context, userToDeleteID
 
 func (h *UserRequestsHandlerImpl) UpdatePassword(ctx context.Context, userID uuid.UUID, oldPassword, newPassword string) error {
 
-	user, err := h.userRepository.GetUserByID(ctx, userID)
+	password_hash, err := h.userRepository.GetPasswordHash(ctx, userID)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return errors.New("unexpeced error")
 	}
 
-	err = h.encrypter.CheckPassword(oldPassword, user.PasswordHash)
+	err = h.encrypter.CheckPassword(oldPassword, password_hash)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return domainerrors.InvalidCredentials

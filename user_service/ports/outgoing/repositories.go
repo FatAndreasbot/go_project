@@ -15,6 +15,7 @@ type UserRepository interface {
 	UpdateUser(context.Context, *models.UserUpdateRequestData) error
 	DeleteUser(context.Context, uuid.UUID) error
 	UpdatePassword(ctx context.Context, userID uuid.UUID, newPasswordHash string) error
+	GetPasswordHash(ctx context.Context, userID uuid.UUID) (string, error)
 }
 
 type GroupRepository interface {
