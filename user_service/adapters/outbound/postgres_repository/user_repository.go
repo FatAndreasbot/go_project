@@ -157,27 +157,6 @@ func (adp *UserPersistanceAdapter) UpdateUser(ctx context.Context, userData *mod
 	return tx.Commit()
 }
 
-func (adp *UserPersistanceAdapter) CheckIdempotencyKey(ctx context.Context, key uuid.UUID) error {
-	tx, err := adp.conn.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-
-	wasCreated, err := adp.q.WithTx(tx).CheckUserWasCreated(ctx, key)
-	if err != nil {
-		return err
-	}
-
-	if err := tx.Commit(); err != nil {
-		return err
-	}
-
-	if wasCreated {
-		return errors.New("user was created")
-	}
-	return nil
-}
-
 func (adp *UserPersistanceAdapter) DeleteUser(ctx context.Context, userID uuid.UUID) error {
 	tx, err := adp.conn.BeginTx(ctx, nil)
 	if err != nil {

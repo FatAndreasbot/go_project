@@ -13,7 +13,6 @@ type UserRepository interface {
 	GetUsers(context.Context, models.Cursor, int) ([]*models.User, error)
 	CreateUser(ctx context.Context, userData *models.UserData, pwordHash string) (*models.User, error)
 	UpdateUser(context.Context, *models.UserUpdateRequestData) error
-	CheckIdempotencyKey(context.Context, uuid.UUID) error
 	DeleteUser(context.Context, uuid.UUID) error
 	UpdatePassword(ctx context.Context, userID uuid.UUID, newPasswordHash string) error
 }
@@ -28,8 +27,6 @@ type GroupRepository interface {
 	GetGroupPermissions(context.Context, uuid.UUID) ([]*models.Permission, error)
 	AddPermissions(ctx context.Context, groupID uuid.UUID, permissionIDs uuid.UUIDs) error
 	RemovePermissions(ctx context.Context, groupID uuid.UUID, permissionIDs uuid.UUIDs) error
-
-	CheckIdempotencyKey(context.Context, uuid.UUID) error
 }
 
 type PermissionRepository interface {

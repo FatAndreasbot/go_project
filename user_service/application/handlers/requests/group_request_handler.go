@@ -35,13 +35,6 @@ func NewGroupRequestHandler(
 }
 
 func (h *GroupRequestHandlerImpl) CreateGroup(ctx context.Context, groupName string, permissionIDs uuid.UUIDs, idempotencyKey uuid.UUID) (*models.Group, error) {
-	err := h.groupRepository.CheckIdempotencyKey(ctx, idempotencyKey)
-	if err != nil {
-		zap.L().Error(err.Error())
-		return nil, domainerrors.IdempotencyFail
-	}
-
-	// TODO check Idempotency within transaction
 	newGroup, err := h.groupRepository.CreateGroup(
 		ctx,
 		groupName,

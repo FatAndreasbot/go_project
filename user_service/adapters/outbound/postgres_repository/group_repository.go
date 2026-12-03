@@ -292,24 +292,3 @@ func (adp *GroupPersistanceAdapter) RemovePermissions(ctx context.Context, group
 
 	return tx.Commit()
 }
-
-func (adp *GroupPersistanceAdapter) CheckIdempotencyKey(ctx context.Context, key uuid.UUID) error {
-	tx, err := adp.conn.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-
-	wasCreated, err := adp.q.WithTx(tx).CheckGroupWasCreated(ctx, key)
-	if err != nil {
-		return err
-	}
-
-	if err := tx.Commit(); err != nil {
-		return err
-	}
-
-	if wasCreated {
-		return errors.New("grpup was created")
-	}
-	return nil
-}

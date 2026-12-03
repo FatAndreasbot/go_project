@@ -33,12 +33,6 @@ func NewUserRequestHandler(
 }
 
 func (h *UserRequestsHandlerImpl) CreateUser(ctx context.Context, userdata *models.UserData) (*models.User, error) {
-	err := h.userRepository.CheckIdempotencyKey(ctx, userdata.IdempotencyKey)
-	if err != nil {
-		zap.L().Error(err.Error())
-		return nil, domainerrors.IdempotencyFail
-	}
-
 	pwordHash, err := h.encrypter.EncryptPassword(userdata.Password)
 	if err != nil {
 		zap.L().Error(err.Error())
