@@ -32,7 +32,10 @@ func TestJWTEncoding(t *testing.T) {
 	user, jwtHandler := prepareTestData()
 	ctx := context.Background()
 
-	jwt, _, err := jwtHandler.EncodeAccessJWT(ctx, user.ID)
+	jwt, _, err := jwtHandler.EncodeAccessJWT(ctx, user.ID, &models.JWTSubjectData{
+		UserID:        user.ID,
+		PermissionIDs: uuid.UUIDs{},
+	})
 	if err != nil {
 		t.Error(err.Error())
 	}
@@ -43,7 +46,11 @@ func TestJWTDecoding(t *testing.T) {
 	user, jwtHandler := prepareTestData()
 	ctx := context.Background()
 
-	jwt, _, err := jwtHandler.EncodeAccessJWT(ctx, user.ID)
+	jwt, _, err := jwtHandler.EncodeAccessJWT(ctx, user.ID, &models.JWTSubjectData{
+		UserID:        user.ID,
+		PermissionIDs: uuid.UUIDs{},
+	})
+
 	if err != nil {
 		t.Error(err.Error())
 	}
@@ -62,7 +69,10 @@ func TestJWTTimeout(t *testing.T) {
 	user, jwtHandler := prepareTestData()
 	ctx := context.Background()
 
-	jwt, _, err := jwtHandler.EncodeAccessJWT(ctx, user.ID)
+	jwt, _, err := jwtHandler.EncodeAccessJWT(ctx, user.ID, &models.JWTSubjectData{
+		UserID:        user.ID,
+		PermissionIDs: uuid.UUIDs{},
+	})
 	if err != nil {
 		t.Error(err.Error())
 	}
@@ -84,4 +94,32 @@ func TestJWTTimeout(t *testing.T) {
 		t.Error("expected to fail")
 	}
 	t.Log(err.Error())
+}
+
+func TestAccessJWTDecoding(t *testing.T) {
+	user, handler := prepareTestData()
+	sessionID, _ := uuid.NewRandom()
+	ctx := context.Background()
+
+	jwt, _, err := handler.EncodeAccessJWT(ctx, sessionID, &models.JWTSubjectData{
+		UserID:        user.ID,
+		PermissionIDs: uuid.UUIDs{},
+	})
+	if err != nil {
+		t.Error(err.Error())
+	}
+
+	sessionID2, subData, err := handler.DecodeAccessJWT(ctx, jwt)
+	if err != nil {
+		t.Error(err.Error())
+	}
+
+	if sessionID != sessionID2 {
+		t.Error("sessionIDs are not the same")
+	}
+
+	if user.ID != subData.UserID {
+		t.Error("userIDs are not the same")
+	}
+
 }

@@ -44,7 +44,12 @@ func SetupHandlers(
 	incoming.LoginRequestHandler,
 ) {
 	loginHandler := requests.NewLoginRequestHandler(
-		userRepository, sessionHandler, jwtHandler, passwordEncrypter,
+		userRepository,
+		groupRepository,
+
+		sessionHandler,
+		jwtHandler,
+		passwordEncrypter,
 	)
 	groupHandler := requests.NewGroupRequestHandler(
 		groupRepository, permissionRepository, permissionHandler,

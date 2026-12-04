@@ -15,8 +15,9 @@ import (
 
 // implements ports/incoming/request.go LoginHandler
 type LoginRequestsHandlerImpl struct {
-	userRepository outgoing.UserRepository
-	sessionHandler outgoing.SessionHandler
+	userRepository  outgoing.UserRepository
+	groupRepository outgoing.GroupRepository
+	sessionHandler  outgoing.SessionHandler
 
 	jwtHandler        application.JWTUsecasePort
 	passwordEncrypter application.PasswordEncrypter
@@ -24,14 +25,16 @@ type LoginRequestsHandlerImpl struct {
 
 func NewLoginRequestHandler(
 	userRepository outgoing.UserRepository,
+	groupRepository outgoing.GroupRepository,
 	sessionHandler outgoing.SessionHandler,
 
 	jwtHandler application.JWTUsecasePort,
 	passwordEncrypter application.PasswordEncrypter,
 ) *LoginRequestsHandlerImpl {
 	return &LoginRequestsHandlerImpl{
-		userRepository: userRepository,
-		sessionHandler: sessionHandler,
+		userRepository:  userRepository,
+		groupRepository: groupRepository,
+		sessionHandler:  sessionHandler,
 
 		jwtHandler:        jwtHandler,
 		passwordEncrypter: passwordEncrypter,
@@ -71,7 +74,21 @@ func (h *LoginRequestsHandlerImpl) Login(ctx context.Context, email, password st
 	}
 	h.sessionHandler.SetData(ctx, sessionKey, userIDSessionKey, user.ID)
 
-	accessToken, accessExpiresAt, err := h.jwtHandler.EncodeAccessJWT(ctx, sessionKey)
+	userGroupPermissions, err := h.groupRepository.GetGroupPermissions(ctx, user.GroupID)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, DBError
+	}
+
+	subData := models.JWTSubjectData{
+		UserID:        user.ID,
+		PermissionIDs: make(uuid.UUIDs, 0, len(userGroupPermissions)),
+	}
+	for _, permission := range userGroupPermissions {
+		subData.PermissionIDs = append(subData.PermissionIDs, permission.ID)
+	}
+
+	accessToken, accessExpiresAt, err := h.jwtHandler.EncodeAccessJWT(ctx, sessionKey, &subData)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return nil, JWTError
@@ -109,7 +126,38 @@ func (h *LoginRequestsHandlerImpl) Refresh(ctx context.Context, RefreshToken str
 		return nil, err
 	}
 
-	NewAccessToken, accessExpiresAt, err := h.jwtHandler.EncodeAccessJWT(ctx, sessionID)
+	userIDValue, err := h.sessionHandler.GetData(ctx, sessionID, userIDSessionKey)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, err
+	}
+
+	userID, ok := userIDValue.(uuid.UUID)
+	if !ok {
+		zap.L().Error("could not convert data into uuid")
+		return nil, domainerrors.CastingError
+	}
+	user, err := h.userRepository.GetUserByID(ctx, userID)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, DBError
+	}
+
+	userGroupPermissions, err := h.groupRepository.GetGroupPermissions(ctx, user.GroupID)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, DBError
+	}
+
+	subData := models.JWTSubjectData{
+		UserID:        user.ID,
+		PermissionIDs: make(uuid.UUIDs, 0, len(userGroupPermissions)),
+	}
+	for _, permission := range userGroupPermissions {
+		subData.PermissionIDs = append(subData.PermissionIDs, permission.ID)
+	}
+
+	NewAccessToken, accessExpiresAt, err := h.jwtHandler.EncodeAccessJWT(ctx, sessionID, &subData)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return nil, JWTError

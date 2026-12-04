@@ -15,5 +15,5 @@ var (
 
 	DeletingNonEmptyGroup = errors.New("deleting non empty group")
 
-	CastingError = errors.New("could not cast to required  type")
+	CastingError = errors.New("could not cast to required type")
 )

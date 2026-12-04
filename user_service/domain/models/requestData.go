@@ -31,3 +31,8 @@ type UserUpdateRequestData struct {
 	NewEmail       *string
 	NewGroupID     *uuid.UUID
 }
+
+type JWTSubjectData struct {
+	UserID        uuid.UUID
+	PermissionIDs uuid.UUIDs
+}

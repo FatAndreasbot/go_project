@@ -218,7 +218,7 @@ func (s *Server) DeleteUser(ctx context.Context, req *proto.DeleteUserRequest) (
 }
 
 func (s *Server) GetProfile(ctx context.Context, req *emptypb.Empty) (*proto.GetProfileResponse, error) {
-	userID, ok := ctx.Value(models.UserdataKey).(uuid.UUID)
+	userID, ok := ctx.Value(models.SesssionDataKey).(uuid.UUID)
 	if !ok {
 		return nil, status.Error(codes.Unauthenticated, "unauthenticated")
 	}
@@ -239,7 +239,7 @@ func (s *Server) GetProfile(ctx context.Context, req *emptypb.Empty) (*proto.Get
 }
 
 func (s *Server) UpdatePassword(ctx context.Context, req *proto.UpdatePasswordRequest) (*emptypb.Empty, error) {
-	userID, ok := ctx.Value(models.UserdataKey).(uuid.UUID)
+	userID, ok := ctx.Value(models.SesssionDataKey).(uuid.UUID)
 	if !ok {
 		return nil, status.Error(codes.Unauthenticated, "unauthenticated")
 	}

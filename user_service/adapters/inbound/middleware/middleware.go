@@ -60,17 +60,17 @@ func (mg *MiddlewareGenerator) GetAuthFunction(publicMethods []string) models.In
 			return ctx, errors.Join(err, errors.New("could not find jwt"))
 		}
 
-		userID, err := jwtHandler.DecodeJWT(ctx, token)
+		sessionID, err := jwtHandler.DecodeJWT(ctx, token)
 		if err != nil {
 			zap.L().Error(err.Error())
 			return ctx, errors.New("error when reading parsing sessionID")
 		}
 
-		if err := sessionHandler.CheckSession(ctx, userID); err != nil {
+		if err := sessionHandler.CheckSession(ctx, sessionID); err != nil {
 			return ctx, err
 		}
 
-		ctx = context.WithValue(ctx, models.UserdataKey, userID)
+		ctx = context.WithValue(ctx, models.SesssionDataKey, sessionID)
 		return ctx, nil
 	}
 }
@@ -86,7 +86,7 @@ func (mg *MiddlewareGenerator) GetPermissionFunction(
 		if err != nil {
 			return ctx, err
 		}
-		requesterID, ok := ctx.Value(models.UserdataKey).(uuid.UUID)
+		requesterID, ok := ctx.Value(models.SesssionDataKey).(uuid.UUID)
 		if !ok {
 			if slices.Contains(publicMethods, method) {
 				return ctx, nil
