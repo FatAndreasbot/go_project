@@ -72,6 +72,7 @@ message UserPermission{
     }
   ];
   string name = 2 [
-    (buf.validate.field).string.min_len = 1
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 255
   ];
 }

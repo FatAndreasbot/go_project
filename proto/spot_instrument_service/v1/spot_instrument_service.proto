@@ -6,6 +6,7 @@ import "common/v1/market.proto";
 import "common/v1/pagination_cursor.proto";
 import "common/v1/user.proto";
 import "google/protobuf/empty.proto";
+import "pb/validate/validate.proto";
 
 option go_package = "proto/spot_instrument_service";
 
