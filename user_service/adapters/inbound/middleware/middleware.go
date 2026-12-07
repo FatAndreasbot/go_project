@@ -3,7 +3,6 @@ package middleware
 import (
 	"context"
 	"errors"
-	"log"
 	"slices"
 
 	domainerrors "github.com/FatAndreasbot/go_project/user_service/domain/errors"
@@ -11,7 +10,6 @@ import (
 	"github.com/FatAndreasbot/go_project/user_service/ports/application"
 	"github.com/FatAndreasbot/go_project/user_service/ports/incoming"
 	"github.com/FatAndreasbot/go_project/user_service/ports/outgoing"
-	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
 
@@ -80,22 +78,21 @@ func (mg *MiddlewareGenerator) GetPermissionFunction(
 	publicMethods []string,
 ) models.Interceptor {
 	return func(ctx context.Context) (context.Context, error) {
-		// TODO read JWT for permission check instead of DB or cache
-
 		method, err := mg.getEndpoint(ctx)
 		if err != nil {
 			return ctx, err
 		}
-		sessionID, ok := ctx.Value(models.SesssionDataKey).(uuid.UUID)
-		if !ok {
-			if slices.Contains(publicMethods, method) {
-				return ctx, nil
-			}
-			log.Default().Printf("endoint %s has no associated permission\n", method)
-			return ctx, errors.New("unautorized")
+		token, err := mg.getToken(ctx)
+		if err != nil {
+			return ctx, errors.Join(err, errors.New("could not find jwt"))
 		}
 
-		if !mg.permissionHandler.HasPermission(ctx, sessionID, permissionSettigns[method]) {
+		_, subData, err := mg.jwtHandler.DecodeAccessJWT(ctx, token)
+
+		requiredPermission := permissionSettigns[method]
+		userPermissions := subData.PermissionNames
+
+		if !slices.Contains(userPermissions, requiredPermission) {
 			return ctx, domainerrors.NotEnoughPermission
 		}
 
