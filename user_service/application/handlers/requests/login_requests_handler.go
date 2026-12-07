@@ -81,11 +81,11 @@ func (h *LoginRequestsHandlerImpl) Login(ctx context.Context, email, password st
 	}
 
 	subData := models.JWTSubjectData{
-		UserID:        user.ID,
-		PermissionIDs: make(uuid.UUIDs, 0, len(userGroupPermissions)),
+		UserID:          user.ID,
+		PermissionNames: make([]models.PermissionName, 0, len(userGroupPermissions)),
 	}
 	for _, permission := range userGroupPermissions {
-		subData.PermissionIDs = append(subData.PermissionIDs, permission.ID)
+		subData.PermissionNames = append(subData.PermissionNames, permission.Name)
 	}
 
 	accessToken, accessExpiresAt, err := h.jwtHandler.EncodeAccessJWT(ctx, sessionKey, &subData)
@@ -150,11 +150,11 @@ func (h *LoginRequestsHandlerImpl) Refresh(ctx context.Context, RefreshToken str
 	}
 
 	subData := models.JWTSubjectData{
-		UserID:        user.ID,
-		PermissionIDs: make(uuid.UUIDs, 0, len(userGroupPermissions)),
+		UserID:          user.ID,
+		PermissionNames: make([]models.PermissionName, 0, len(userGroupPermissions)),
 	}
 	for _, permission := range userGroupPermissions {
-		subData.PermissionIDs = append(subData.PermissionIDs, permission.ID)
+		subData.PermissionNames = append(subData.PermissionNames, permission.Name)
 	}
 
 	NewAccessToken, accessExpiresAt, err := h.jwtHandler.EncodeAccessJWT(ctx, sessionID, &subData)

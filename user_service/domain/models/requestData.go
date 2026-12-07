@@ -33,6 +33,6 @@ type UserUpdateRequestData struct {
 }
 
 type JWTSubjectData struct {
-	UserID        uuid.UUID
-	PermissionIDs uuid.UUIDs
+	UserID          uuid.UUID
+	PermissionNames []PermissionName
 }

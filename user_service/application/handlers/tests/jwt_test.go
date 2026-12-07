@@ -33,8 +33,8 @@ func TestJWTEncoding(t *testing.T) {
 	ctx := context.Background()
 
 	jwt, _, err := jwtHandler.EncodeAccessJWT(ctx, user.ID, &models.JWTSubjectData{
-		UserID:        user.ID,
-		PermissionIDs: uuid.UUIDs{},
+		UserID:          user.ID,
+		PermissionNames: []models.PermissionName{},
 	})
 	if err != nil {
 		t.Error(err.Error())
@@ -47,8 +47,8 @@ func TestJWTDecoding(t *testing.T) {
 	ctx := context.Background()
 
 	jwt, _, err := jwtHandler.EncodeAccessJWT(ctx, user.ID, &models.JWTSubjectData{
-		UserID:        user.ID,
-		PermissionIDs: uuid.UUIDs{},
+		UserID:          user.ID,
+		PermissionNames: []models.PermissionName{},
 	})
 
 	if err != nil {
@@ -70,8 +70,8 @@ func TestJWTTimeout(t *testing.T) {
 	ctx := context.Background()
 
 	jwt, _, err := jwtHandler.EncodeAccessJWT(ctx, user.ID, &models.JWTSubjectData{
-		UserID:        user.ID,
-		PermissionIDs: uuid.UUIDs{},
+		UserID:          user.ID,
+		PermissionNames: []models.PermissionName{},
 	})
 	if err != nil {
 		t.Error(err.Error())
@@ -102,8 +102,10 @@ func TestAccessJWTDecoding(t *testing.T) {
 	ctx := context.Background()
 
 	jwt, _, err := handler.EncodeAccessJWT(ctx, sessionID, &models.JWTSubjectData{
-		UserID:        user.ID,
-		PermissionIDs: uuid.UUIDs{},
+		UserID: user.ID,
+		PermissionNames: []models.PermissionName{
+			models.UserRead, models.UserCreate, models.UserDelete,
+		},
 	})
 	if err != nil {
 		t.Error(err.Error())
