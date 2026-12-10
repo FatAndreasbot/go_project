@@ -316,23 +316,3 @@ func (s *Server) DeleteGroup(ctx context.Context, req *proto.DeleteGroupRequest)
 
 	return &emptypb.Empty{}, nil
 }
-
-func (s *Server) GetAllPermissions(ctx context.Context, req *emptypb.Empty) (*proto.GetPermissionsResponse, error) {
-	if !s.listening.Load() {
-		return nil, status.Error(codes.Unavailable, "server is shutting down")
-	}
-	s.requestsInProgressCounter.Add(1)
-	defer s.requestsInProgressCounter.Add(-1)
-
-	permissions, err := s.groupHandler.GetAllPermissions(ctx)
-	if err != nil {
-		zap.L().Error(err.Error())
-		return nil, status.Error(codes.Internal, "unexpected error")
-	}
-
-	permissionsProto := domainPermossionsToProtoPermissions(permissions)
-
-	return &proto.GetPermissionsResponse{
-		Permissions: permissionsProto,
-	}, nil
-}
