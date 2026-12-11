@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"time"
 
-	domainerrors "github.com/FatAndreasbot/go_project/user_service/domain/errors"
 	"github.com/FatAndreasbot/go_project/user_service/domain/models"
 	"github.com/FatAndreasbot/go_project/user_service/infra/postgresql/sqlc_gen"
 	"github.com/google/uuid"
@@ -62,13 +61,39 @@ func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context, cur
 }
 
 func (adp *PermissionPersistanceAdapter) CreatePermission(ctx context.Context, name string) (*models.Permission, error) {
-	// TODO implement
+	tx, err := adp.conn.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
 
-	return nil, domainerrors.NotImplemented
+	newPermissionID, err := adp.q.WithTx(tx).CreatePermission(ctx, name)
+	if err != nil {
+		zap.L().Error(err.Error())
+		rbErr := tx.Rollback()
+		if rbErr != nil {
+			zap.L().Error(rbErr.Error())
+		}
+		return nil, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+
+	return &models.Permission{
+		ID:   newPermissionID,
+		Name: models.PermissionName(name),
+	}, nil
 }
 
 func (adp *PermissionPersistanceAdapter) DeletePermission(ctx context.Context, permissionID uuid.UUID) error {
 	// TODO implement
 
-	return domainerrors.NotImplemented
+	tx, err := adp.conn.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+
+	adp.q.WithTx(tx).DeletePermission(ctx, permissionID)
+	return tx.Commit()
 }

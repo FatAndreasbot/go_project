@@ -7,7 +7,6 @@ from
 where 
 	p.id = $1;
 
-
 -- name: GetPermissions :many
 select 
 	p.name,
@@ -21,3 +20,11 @@ where
 order by
 	p.created_at
 limit $3;
+
+-- name: CreatePermission :one
+insert into permissions (name) values ($1)
+returning id;
+
+-- name: DeletePermission :exec
+delete from permissions p
+where p.id = $1;

@@ -13,6 +13,10 @@ const (
 	UserUpdate PermissionName = "user_update"
 	UserDelete PermissionName = "user_delete"
 
+	PermissionCreate PermissionName = "permission_create"
+	PermissionRead   PermissionName = "permission_read"
+	PermissionDelete PermissionName = "permission_delete"
+
 	GroupCreate PermissionName = "group_create"
 	GroupRead   PermissionName = "group_read"
 	GroupUpdate PermissionName = "group_update"
