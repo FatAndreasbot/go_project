@@ -27,26 +27,36 @@ func (h *PermissionsRequestHandlerImpl) GetPermissions(ctx context.Context, curs
 
 	nextID := permissions[len(permissions)-1].ID
 
-	return nil, models.Cursor{
+	return permissions, models.Cursor{
 		Timestamp: last_created,
 		ID:        nextID,
-	}, domainerrors.NotImplemented
+	}, nil
 }
 
 func (h *PermissionsRequestHandlerImpl) GetPermission(ctx context.Context, permissionID uuid.UUID) (*models.Permission, error) {
-	// TODO implement
+	permission, err := h.repository.GetPermissionByID(ctx, permissionID)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, DBError
+	}
 
-	return nil, domainerrors.NotImplemented
+	return permission, nil
 }
 
 func (h *PermissionsRequestHandlerImpl) CreatePermission(ctx context.Context, permissionName string) (*models.Permission, error) {
-	// TODO implement
+	permission, err := h.repository.CreatePermission(ctx, permissionName)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, DBError
+	}
 
-	return nil, domainerrors.NotImplemented
+	return permission, nil
 }
 
 func (h *PermissionsRequestHandlerImpl) DeletePermission(ctx context.Context, permissionID uuid.UUID) error {
-	// TODO implement
-
-	return domainerrors.NotImplemented
+	if err := h.repository.DeletePermission(ctx, permissionID); err != nil {
+		zap.L().Error(err.Error())
+		return DBError
+	}
+	return nil
 }

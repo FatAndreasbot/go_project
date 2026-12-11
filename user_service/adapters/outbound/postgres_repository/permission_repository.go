@@ -38,7 +38,6 @@ func (adp *PermissionPersistanceAdapter) GetPermissionByID(ctx context.Context, 
 }
 
 func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context, cursor *models.Cursor, count int) ([]*models.Permission, time.Time, error) {
-	// TODO set cursor
 	permissionData, err := adp.q.GetPermissions(ctx, sqlc_gen.GetPermissionsParams{
 		CreatedAt: cursor.Timestamp,
 		ID:        cursor.ID,
