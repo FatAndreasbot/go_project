@@ -21,20 +21,20 @@ func SetupApplictaion(options *LaunchOptions) error {
 		return err
 	}
 
-	jwtHandler, permissionHandler, passwordEncrypter := SetupBaseHandlers(
+	jwtHandler, permissionUsecase, passwordEncrypter := SetupBaseHandlers(
 		config,
 		userRepo,
 		groupRepo,
 	)
 
-	groupRequests, userRequests, loginRequests := SetupHandlers(
+	groupRequests, userRequests, loginRequests, permissionRequests := SetupHandlers(
 		userRepo, session, groupRepo, permissionRepo,
-		jwtHandler, permissionHandler, passwordEncrypter,
+		jwtHandler, permissionUsecase, passwordEncrypter,
 	)
 
 	return setupIncomingAdapters(
 		config,
-		groupRequests, userRequests, loginRequests,
-		session, permissionHandler, jwtHandler,
+		groupRequests, userRequests, loginRequests, permissionRequests,
+		session, permissionUsecase, jwtHandler,
 	)
 }

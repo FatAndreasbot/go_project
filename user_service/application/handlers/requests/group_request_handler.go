@@ -17,14 +17,14 @@ type GroupRequestHandlerImpl struct {
 	groupRepository      outgoing.GroupRepository
 	permissionRepository outgoing.PermissionRepository
 
-	permissionHandler application.PermissionHandlerPort
+	permissionHandler application.PermissionUsecase
 }
 
 func NewGroupRequestHandler(
 	groupRepository outgoing.GroupRepository,
 	permissionRepository outgoing.PermissionRepository,
 
-	permissionHandler application.PermissionHandlerPort,
+	permissionHandler application.PermissionUsecase,
 ) *GroupRequestHandlerImpl {
 	return &GroupRequestHandlerImpl{
 		groupRepository:      groupRepository,

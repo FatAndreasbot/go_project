@@ -7,7 +7,7 @@ import (
 	"github.com/google/uuid"
 )
 
-type PermissionHandlerPort interface {
+type PermissionUsecase interface {
 	// True if has permission
 	HasPermission(ctx context.Context, userID uuid.UUID, permission models.PermissionName) bool
 }

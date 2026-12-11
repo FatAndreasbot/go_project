@@ -15,7 +15,7 @@ func SetupBaseHandlers(
 	groupRepository outgoing.GroupRepository,
 ) (
 	jwtHandler application.JWTUsecasePort,
-	permissionHandler application.PermissionHandlerPort,
+	permissionHandler application.PermissionUsecase,
 	passwordEncryptionHandler application.PasswordEncrypter,
 ) {
 	jwt := usecases.NewJWTHandler(config)
@@ -36,12 +36,13 @@ func SetupHandlers(
 	permissionRepository outgoing.PermissionRepository,
 
 	jwtHandler application.JWTUsecasePort,
-	permissionHandler application.PermissionHandlerPort,
+	permissionUsecase application.PermissionUsecase,
 	passwordEncrypter application.PasswordEncrypter,
 ) (
 	incoming.GroupRequestHandler,
 	incoming.UserRequestHandler,
 	incoming.LoginRequestHandler,
+	incoming.PermissionHander,
 ) {
 	loginHandler := requests.NewLoginRequestHandler(
 		userRepository,
@@ -52,11 +53,13 @@ func SetupHandlers(
 		passwordEncrypter,
 	)
 	groupHandler := requests.NewGroupRequestHandler(
-		groupRepository, permissionRepository, permissionHandler,
+		groupRepository, permissionRepository, permissionUsecase,
 	)
 	userHandler := requests.NewUserRequestHandler(
-		userRepository, permissionHandler, passwordEncrypter,
+		userRepository, permissionUsecase, passwordEncrypter,
 	)
 
-	return groupHandler, userHandler, loginHandler
+	permissionHandler := requests.NewPermissionHandler(permissionRepository)
+
+	return groupHandler, userHandler, loginHandler, permissionHandler
 }

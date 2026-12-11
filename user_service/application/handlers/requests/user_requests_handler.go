@@ -16,13 +16,13 @@ import (
 type UserRequestsHandlerImpl struct {
 	userRepository outgoing.UserRepository
 
-	permissionHandler application.PermissionHandlerPort
+	permissionHandler application.PermissionUsecase
 	encrypter         application.PasswordEncrypter
 }
 
 func NewUserRequestHandler(
 	userRepository outgoing.UserRepository,
-	permissionHandler application.PermissionHandlerPort,
+	permissionHandler application.PermissionUsecase,
 	encrypter application.PasswordEncrypter,
 ) *UserRequestsHandlerImpl {
 	return &UserRequestsHandlerImpl{

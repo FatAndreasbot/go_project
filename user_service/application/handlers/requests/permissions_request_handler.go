@@ -11,11 +11,17 @@ import (
 )
 
 type PermissionsRequestHandlerImpl struct {
-	repository outgoing.PermissionRepository
+	permissionRepository outgoing.PermissionRepository
+}
+
+func NewPermissionHandler(permissionRepository outgoing.PermissionRepository) *PermissionsRequestHandlerImpl {
+	return &PermissionsRequestHandlerImpl{
+		permissionRepository: permissionRepository,
+	}
 }
 
 func (h *PermissionsRequestHandlerImpl) GetPermissions(ctx context.Context, cursor *models.Cursor, count int) ([]*models.Permission, models.Cursor, error) {
-	permissions, last_created, err := h.repository.GetPermissions(ctx, cursor, count)
+	permissions, last_created, err := h.permissionRepository.GetPermissions(ctx, cursor, count)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return nil, models.Cursor{}, DBError
@@ -34,7 +40,7 @@ func (h *PermissionsRequestHandlerImpl) GetPermissions(ctx context.Context, curs
 }
 
 func (h *PermissionsRequestHandlerImpl) GetPermission(ctx context.Context, permissionID uuid.UUID) (*models.Permission, error) {
-	permission, err := h.repository.GetPermissionByID(ctx, permissionID)
+	permission, err := h.permissionRepository.GetPermissionByID(ctx, permissionID)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return nil, DBError
@@ -44,7 +50,7 @@ func (h *PermissionsRequestHandlerImpl) GetPermission(ctx context.Context, permi
 }
 
 func (h *PermissionsRequestHandlerImpl) CreatePermission(ctx context.Context, permissionName string) (*models.Permission, error) {
-	permission, err := h.repository.CreatePermission(ctx, permissionName)
+	permission, err := h.permissionRepository.CreatePermission(ctx, permissionName)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return nil, DBError
@@ -54,7 +60,7 @@ func (h *PermissionsRequestHandlerImpl) CreatePermission(ctx context.Context, pe
 }
 
 func (h *PermissionsRequestHandlerImpl) DeletePermission(ctx context.Context, permissionID uuid.UUID) error {
-	if err := h.repository.DeletePermission(ctx, permissionID); err != nil {
+	if err := h.permissionRepository.DeletePermission(ctx, permissionID); err != nil {
 		zap.L().Error(err.Error())
 		return DBError
 	}

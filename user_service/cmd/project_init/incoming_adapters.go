@@ -21,10 +21,11 @@ func setupIncomingAdapters(
 	groupHandler incoming.GroupRequestHandler,
 	userHandler incoming.UserRequestHandler,
 	loginHandler incoming.LoginRequestHandler,
+	permissionHandler incoming.PermissionHander,
 
 	sessionHandler outgoing.SessionHandler,
 
-	permissionHandler application.PermissionHandlerPort,
+	permissionUsecase application.PermissionUsecase,
 	jwtHandler application.JWTUsecasePort,
 ) error {
 	port := config.GetPort()
@@ -39,7 +40,7 @@ func setupIncomingAdapters(
 	middlewareGenerator = middleware.NewMiddlewareGenerator(
 		jwtHandler,
 		sessionHandler,
-		permissionHandler,
+		permissionUsecase,
 		grpcadapter.GetEndpoint,
 		grpcadapter.GetToken,
 	)
@@ -63,7 +64,7 @@ func setupIncomingAdapters(
 	)
 
 	serverAdapter := grpcadapter.NewServer(
-		groupHandler, userHandler, loginHandler,
+		groupHandler, userHandler, loginHandler, permissionHandler,
 	)
 
 	proto.RegisterUserServiceServer(grpcServer, serverAdapter)

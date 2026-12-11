@@ -16,7 +16,7 @@ import (
 type MiddlewareGenerator struct {
 	jwtHandler        application.JWTUsecasePort
 	sessionHander     outgoing.SessionHandler
-	permissionHandler application.PermissionHandlerPort
+	permissionHandler application.PermissionUsecase
 
 	getEndpoint func(context.Context) (string, error)
 	getToken    func(context.Context) (string, error)
@@ -25,7 +25,7 @@ type MiddlewareGenerator struct {
 func NewMiddlewareGenerator(
 	jwtHandler application.JWTUsecasePort,
 	sessionHander outgoing.SessionHandler,
-	permissionHandler application.PermissionHandlerPort,
+	permissionHandler application.PermissionUsecase,
 	getEndpoint func(context.Context) (string, error),
 	getToken func(context.Context) (string, error),
 ) incoming.Middleware {
