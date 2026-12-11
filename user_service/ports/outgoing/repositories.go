@@ -2,6 +2,7 @@ package outgoing
 
 import (
 	"context"
+	"time"
 
 	"github.com/FatAndreasbot/go_project/user_service/domain/models"
 	"github.com/google/uuid"
@@ -32,7 +33,7 @@ type GroupRepository interface {
 
 type PermissionRepository interface {
 	GetPermissionByID(context.Context, uuid.UUID) (*models.Permission, error)
-	GetPermissions(context.Context, *models.Cursor, int) ([]*models.Permission, error)
+	GetPermissions(context.Context, *models.Cursor, int) ([]*models.Permission, time.Time, error)
 
 	CreatePermission(context.Context, string) (*models.Permission, error)
 	DeletePermission(context.Context, uuid.UUID) error

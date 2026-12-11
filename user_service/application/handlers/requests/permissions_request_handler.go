@@ -15,7 +15,7 @@ type PermissionsRequestHandlerImpl struct {
 }
 
 func (h *PermissionsRequestHandlerImpl) GetPermissions(ctx context.Context, cursor *models.Cursor, count int) ([]*models.Permission, models.Cursor, error) {
-	permissions, err := h.repository.GetPermissions(ctx, cursor, count)
+	permissions, last_created, err := h.repository.GetPermissions(ctx, cursor, count)
 	if err != nil {
 		zap.L().Error(err.Error())
 		return nil, models.Cursor{}, DBError
@@ -25,10 +25,12 @@ func (h *PermissionsRequestHandlerImpl) GetPermissions(ctx context.Context, curs
 		return nil, models.Cursor{}, domainerrors.EmptyList
 	}
 
-	next := groups[len(groups)-1].CreatedAt
 	nextID := permissions[len(permissions)-1].ID
 
-	return nil, models.Cursor{}, domainerrors.NotImplemented
+	return nil, models.Cursor{
+		Timestamp: last_created,
+		ID:        nextID,
+	}, domainerrors.NotImplemented
 }
 
 func (h *PermissionsRequestHandlerImpl) GetPermission(ctx context.Context, permissionID uuid.UUID) (*models.Permission, error) {

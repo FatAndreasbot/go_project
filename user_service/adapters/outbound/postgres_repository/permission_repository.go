@@ -3,6 +3,7 @@ package postgresrepository
 import (
 	"context"
 	"database/sql"
+	"time"
 
 	domainerrors "github.com/FatAndreasbot/go_project/user_service/domain/errors"
 	"github.com/FatAndreasbot/go_project/user_service/domain/models"
@@ -36,12 +37,16 @@ func (adp *PermissionPersistanceAdapter) GetPermissionByID(ctx context.Context, 
 	}, nil
 }
 
-func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context, cursor *models.Cursor, count int) ([]*models.Permission, error) {
-	// TODO ser cursor
-	permissionData, err := adp.q.GetAllPermissions(ctx)
+func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context, cursor *models.Cursor, count int) ([]*models.Permission, time.Time, error) {
+	// TODO set cursor
+	permissionData, err := adp.q.GetPermissions(ctx, sqlc_gen.GetPermissionsParams{
+		CreatedAt: cursor.Timestamp,
+		ID:        cursor.ID,
+		Limit:     int32(count),
+	})
 	if err != nil {
 		zap.L().Error(err.Error())
-		return nil, err
+		return nil, time.Time{}, err
 	}
 
 	permissions := make([]*models.Permission, 0, len(permissionData))
@@ -52,7 +57,9 @@ func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context, cur
 		})
 	}
 
-	return permissions, nil
+	lastPermissionCreatedAt := permissionData[len(permissionData)-1].CreatedAt
+
+	return permissions, lastPermissionCreatedAt, nil
 }
 
 func (adp *PermissionPersistanceAdapter) CreatePermission(ctx context.Context, name string) (*models.Permission, error) {

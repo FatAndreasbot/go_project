@@ -15,6 +15,7 @@ CREATE TABLE public.groups (
 
 CREATE TABLE public.permissions (
     name character varying NOT NULL UNIQUE,
+    created_at timestamp DEFAULT now() NOT NULL,
     id uuid DEFAULT gen_random_uuid() PRIMARY KEY
 );
 
@@ -45,6 +46,9 @@ VALUES
     ('user_read'),
     ('user_update'),
     ('user_delete'),
+    ('permission_create'),
+    ('permission_read'),
+    ('permission_delete'),
     ('group_create'),
     ('group_read'),
     ('group_update'),

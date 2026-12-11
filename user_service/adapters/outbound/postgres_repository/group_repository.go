@@ -229,7 +229,7 @@ func (adp *GroupPersistanceAdapter) AddPermissions(ctx context.Context, groupID 
 
 	var filteredPermissionList uuid.UUIDs
 	for _, permissionId := range permissionIDs {
-		if slices.ContainsFunc(oldPermissionlist, func(p sqlc_gen.Permissions) bool {
+		if slices.ContainsFunc(oldPermissionlist, func(p sqlc_gen.GetGroupPermissionsRow) bool {
 			return permissionId == p.ID
 		}) {
 			continue
@@ -270,7 +270,7 @@ func (adp *GroupPersistanceAdapter) RemovePermissions(ctx context.Context, group
 
 	var filteredPermissionList uuid.UUIDs
 	for _, permissionId := range permissionIDs {
-		if !slices.ContainsFunc(oldPermissionlist, func(p sqlc_gen.Permissions) bool {
+		if !slices.ContainsFunc(oldPermissionlist, func(p sqlc_gen.GetGroupPermissionsRow) bool {
 			return permissionId == p.ID
 		}) {
 			continue
