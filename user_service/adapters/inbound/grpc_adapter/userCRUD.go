@@ -5,7 +5,6 @@ import (
 	"errors"
 	v1 "proto/common/v1"
 	proto "proto/user_service/v1"
-	"time"
 
 	domainerrors "github.com/FatAndreasbot/go_project/user_service/domain/errors"
 	dominaerrors "github.com/FatAndreasbot/go_project/user_service/domain/errors"
@@ -97,32 +96,10 @@ func (s *Server) GetUser(ctx context.Context, req *proto.GetUserRequest) (*proto
 }
 
 func (s *Server) GetUsers(ctx context.Context, req *proto.GetUsersRequest) (*proto.GetUsersResponse, error) {
-	if !s.listening.Load() {
-		return nil, status.Error(codes.Unavailable, "server is shutting down")
-	}
-	s.requestsInProgressCounter.Add(1)
-	defer s.requestsInProgressCounter.Add(-1)
-
-	var objectID uuid.UUID
-	var timestamp time.Time
-	var err error
-
-	if req.Cursor == nil {
-		objectID = uuid.Nil
-		timestamp = time.Time{}
-	} else {
-		objectID, err = uuid.Parse(req.GetCursor().GetId())
-		if err != nil {
-			zap.L().Error(err.Error())
-			return nil, status.Error(codes.InvalidArgument, "could not parse uuid")
-		}
-
-		timestamp = req.GetCursor().CreatedAt.AsTime()
-	}
-
-	cursor := models.Cursor{
-		Timestamp: timestamp,
-		ID:        objectID,
+	cursor, err := convertCursor(req.GetCursor())
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, status.Error(codes.InvalidArgument, "could not parse uuid")
 	}
 
 	count := int(req.Limit)

@@ -5,11 +5,9 @@ import (
 	"errors"
 	v1 "proto/common/v1"
 	proto "proto/user_service/v1"
-	"time"
 
 	"github.com/FatAndreasbot/go_project/user_service/application/handlers/requests"
 	dominaerrors "github.com/FatAndreasbot/go_project/user_service/domain/errors"
-	"github.com/FatAndreasbot/go_project/user_service/domain/models"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
@@ -17,37 +15,6 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
-
-func domainPermossionsToProtoPermissions(domianPermissions []*models.Permission) []*v1.UserPermission {
-	permissions := make([]*v1.UserPermission, 0, len(domianPermissions))
-
-	for _, domianPermission := range domianPermissions {
-		permissions = append(permissions, &v1.UserPermission{
-			PermissionId: domianPermission.ID.String(),
-			Name:         string(domianPermission.Name),
-		})
-	}
-
-	return permissions
-}
-
-// im gonna leave it in case ill need that one day
-func protoPermissionToDomainPermissions(protoPermissions []*v1.UserPermission) ([]*models.Permission, error) {
-	permissions := make([]*models.Permission, 0, len(protoPermissions))
-
-	for _, protoPermission := range protoPermissions {
-		permissionID, err := uuid.Parse(protoPermission.GetPermissionId())
-		if err != nil {
-			return nil, err
-		}
-		permissions = append(permissions, &models.Permission{
-			ID:   permissionID,
-			Name: models.PermissionName(protoPermission.GetName()),
-		})
-	}
-
-	return permissions, nil
-}
 
 func (s *Server) CreateGroup(ctx context.Context, req *proto.CreateGroupRequest) (*proto.CreateGroupResponse, error) {
 	if !s.listening.Load() {
@@ -124,32 +91,13 @@ func (s *Server) GetGroup(ctx context.Context, req *proto.GetGroupRequest) (*pro
 }
 
 func (s *Server) GetGroups(ctx context.Context, req *proto.GetGroupsRequest) (*proto.GetGroupsResponse, error) {
-	if !s.listening.Load() {
-		return nil, status.Error(codes.Unavailable, "server is shutting down")
-	}
-	s.requestsInProgressCounter.Add(1)
-	defer s.requestsInProgressCounter.Add(-1)
 
-	var objectID uuid.UUID
-	var timestamp time.Time
-	var err error
-
-	if req.Cursor == nil {
-		objectID = uuid.Nil
-		timestamp = time.Time{}
-	} else {
-		objectID, err = uuid.Parse(req.GetCursor().GetId())
-		if err != nil {
-			zap.L().Error(err.Error())
-			return nil, status.Error(codes.InvalidArgument, "could not parse uuid")
-		}
-
-		timestamp = req.GetCursor().GetCreatedAt().AsTime()
+	cursor, err := convertCursor(req.GetCursor())
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, status.Error(codes.InvalidArgument, "could not parse uuid")
 	}
-	cursor := models.Cursor{
-		Timestamp: timestamp,
-		ID:        objectID,
-	}
+
 	count := int(req.Limit)
 
 	groups, next, err := s.groupHandler.GetGroups(ctx, cursor, count)
