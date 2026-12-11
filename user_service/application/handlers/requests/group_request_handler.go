@@ -84,7 +84,6 @@ func (h *GroupRequestHandlerImpl) GetGroups(ctx context.Context, cursor *models.
 
 	var next time.Time
 	var nextID uuid.UUID
-	// assuming that groups is sorted by CreatedAt
 	next = groups[len(groups)-1].CreatedAt
 	nextID = groups[len(groups)-1].ID
 
@@ -174,15 +173,4 @@ func (h *GroupRequestHandlerImpl) DeleteGroup(ctx context.Context, groupID uuid.
 	}
 
 	return nil
-}
-
-func (h *GroupRequestHandlerImpl) GetAllPermissions(ctx context.Context) ([]*models.Permission, error) {
-	permissions, err := h.permissionRepository.GetPermissions(ctx)
-
-	if err != nil {
-		zap.L().Error(err.Error())
-		return nil, DBError
-	}
-
-	return permissions, nil
 }

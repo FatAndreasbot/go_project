@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 
+	domainerrors "github.com/FatAndreasbot/go_project/user_service/domain/errors"
 	"github.com/FatAndreasbot/go_project/user_service/domain/models"
 	"github.com/FatAndreasbot/go_project/user_service/infra/postgresql/sqlc_gen"
 	"github.com/google/uuid"
@@ -36,6 +37,7 @@ func (adp *PermissionPersistanceAdapter) GetPermissionByID(ctx context.Context, 
 }
 
 func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context, cursor *models.Cursor, count int) ([]*models.Permission, error) {
+	// TODO ser cursor
 	permissionData, err := adp.q.GetAllPermissions(ctx)
 	if err != nil {
 		zap.L().Error(err.Error())
@@ -53,6 +55,14 @@ func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context, cur
 	return permissions, nil
 }
 
-func (adp *PermissionPersistanceAdapter) CreatePermission(ctx context.Context, name string) (*models.Permission, error)
+func (adp *PermissionPersistanceAdapter) CreatePermission(ctx context.Context, name string) (*models.Permission, error) {
+	// TODO implement
 
-func (adp *PermissionPersistanceAdapter) DeletePermission(ctx context.Context, permissionID uuid.UUID) error
+	return nil, domainerrors.NotImplemented
+}
+
+func (adp *PermissionPersistanceAdapter) DeletePermission(ctx context.Context, permissionID uuid.UUID) error {
+	// TODO implement
+
+	return domainerrors.NotImplemented
+}
