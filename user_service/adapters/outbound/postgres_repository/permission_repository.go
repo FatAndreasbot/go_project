@@ -35,7 +35,7 @@ func (adp *PermissionPersistanceAdapter) GetPermissionByID(ctx context.Context, 
 	}, nil
 }
 
-func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context) ([]*models.Permission, error) {
+func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context, cursor *models.Cursor, count int) ([]*models.Permission, error) {
 	permissionData, err := adp.q.GetAllPermissions(ctx)
 	if err != nil {
 		zap.L().Error(err.Error())
@@ -52,3 +52,7 @@ func (adp *PermissionPersistanceAdapter) GetPermissions(ctx context.Context) ([]
 
 	return permissions, nil
 }
+
+func (adp *PermissionPersistanceAdapter) CreatePermission(ctx context.Context, name string) (*models.Permission, error)
+
+func (adp *PermissionPersistanceAdapter) DeletePermission(ctx context.Context, permissionID uuid.UUID) error

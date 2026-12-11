@@ -27,11 +27,13 @@ func NewServer(
 	groupHandler incoming.GroupRequestHandler,
 	userHandler incoming.UserRequestHandler,
 	loginHandler incoming.LoginRequestHandler,
+	paermissionHandler incoming.PermissionHander,
 ) *Server {
 	s := Server{
-		loginHandler: loginHandler,
-		userHandler:  userHandler,
-		groupHandler: groupHandler,
+		loginHandler:      loginHandler,
+		userHandler:       userHandler,
+		groupHandler:      groupHandler,
+		permissionHandler: paermissionHandler,
 	}
 
 	s.listening.Store(true)
