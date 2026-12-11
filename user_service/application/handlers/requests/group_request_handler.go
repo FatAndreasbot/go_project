@@ -71,7 +71,7 @@ func (h *GroupRequestHandlerImpl) GetGroupByID(ctx context.Context, groupID uuid
 	return &group, nil
 }
 
-func (h *GroupRequestHandlerImpl) GetGroups(ctx context.Context, cursor models.Cursor, count int) ([]*models.MainGroupData, models.Cursor, error) {
+func (h *GroupRequestHandlerImpl) GetGroups(ctx context.Context, cursor *models.Cursor, count int) ([]*models.MainGroupData, models.Cursor, error) {
 	groups, err := h.groupRepository.GetGroups(ctx, cursor, count)
 	if err != nil {
 		zap.L().Error(err.Error())

@@ -10,7 +10,7 @@ import (
 type UserRepository interface {
 	GetUserByEmail(context.Context, string) (*models.User, error)
 	GetUserByID(context.Context, uuid.UUID) (*models.User, error)
-	GetUsers(context.Context, models.Cursor, int) ([]*models.User, error)
+	GetUsers(context.Context, *models.Cursor, int) ([]*models.User, error)
 	CreateUser(ctx context.Context, userData *models.UserData, pwordHash string) (*models.User, error)
 	UpdateUser(context.Context, *models.UserUpdateRequestData) error
 	DeleteUser(context.Context, uuid.UUID) error
@@ -22,7 +22,7 @@ type GroupRepository interface {
 	CreateGroup(ctx context.Context, groupName string, permissionIDs uuid.UUIDs, idempotencyKey uuid.UUID) (*models.Group, error)
 	GetGroupByName(context.Context, string) (*models.MainGroupData, error)
 	GetGroupByID(context.Context, uuid.UUID) (*models.MainGroupData, error)
-	GetGroups(context.Context, models.Cursor, int) ([]*models.MainGroupData, error)
+	GetGroups(context.Context, *models.Cursor, int) ([]*models.MainGroupData, error)
 	UpdateGroup(context.Context, *models.MainGroupData) error
 	DeleteGroup(context.Context, uuid.UUID) error
 	GetGroupPermissions(context.Context, uuid.UUID) ([]*models.Permission, error)

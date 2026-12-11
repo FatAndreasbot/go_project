@@ -55,7 +55,7 @@ func (adp *UserPersistanceAdapter) GetUserByID(ctx context.Context, userID uuid.
 	}, nil
 }
 
-func (adp *UserPersistanceAdapter) GetUsers(ctx context.Context, cursor models.Cursor, count int) ([]*models.User, error) {
+func (adp *UserPersistanceAdapter) GetUsers(ctx context.Context, cursor *models.Cursor, count int) ([]*models.User, error) {
 	userData, err := adp.q.GetUserList(ctx, sqlc_gen.GetUserListParams{
 		CreatedAt: cursor.Timestamp,
 		Limit:     int32(count),

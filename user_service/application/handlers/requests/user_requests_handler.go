@@ -57,7 +57,7 @@ func (h *UserRequestsHandlerImpl) GetUserByID(ctx context.Context, userID uuid.U
 	return user, nil
 }
 
-func (h *UserRequestsHandlerImpl) GetUsers(ctx context.Context, cursor models.Cursor, count int) ([]*models.User, models.Cursor, error) {
+func (h *UserRequestsHandlerImpl) GetUsers(ctx context.Context, cursor *models.Cursor, count int) ([]*models.User, models.Cursor, error) {
 	users, err := h.userRepository.GetUsers(
 		ctx,
 		cursor,
