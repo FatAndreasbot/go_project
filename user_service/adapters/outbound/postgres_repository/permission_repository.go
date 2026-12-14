@@ -87,8 +87,6 @@ func (adp *PermissionPersistanceAdapter) CreatePermission(ctx context.Context, n
 }
 
 func (adp *PermissionPersistanceAdapter) DeletePermission(ctx context.Context, permissionID uuid.UUID) error {
-	// TODO implement
-
 	tx, err := adp.conn.BeginTx(ctx, nil)
 	if err != nil {
 		return err
