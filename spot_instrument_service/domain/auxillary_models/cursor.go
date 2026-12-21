@@ -1,4 +1,4 @@
-package auxillary
+package auxillary_models
 
 import (
 	"time"
