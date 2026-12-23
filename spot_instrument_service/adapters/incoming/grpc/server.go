@@ -4,8 +4,10 @@ import (
 	"context"
 	v1 "proto/common/v1"
 	proto "proto/spot_instrument_service/v1"
+	"spot_instrument_service/domain/domainerrors"
 	"spot_instrument_service/ports/inbound"
 
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -28,13 +30,13 @@ func (s *Server) ViewMarkets(ctx context.Context, req *proto.ViewMarketsRequest)
 	cursor, err := protoCursorToDomainCursor(req.Cursor)
 	if err != nil {
 		zap.L().Error(err.Error())
-		return nil, status.Error(codes.InvalidArgument, "could not parse UUID")
+		return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
 	}
 
-	markets, cursor, err := s.marketHandler.ViewMarkets(cursor)
+	markets, cursor, err := s.marketHandler.ViewMarkets(ctx, cursor)
 	if err != nil {
 		zap.L().Error(err.Error())
-		return nil, status.Error(codes.Internal, "Internal Error")
+		return nil, status.Error(codes.Internal, "internal Error")
 	}
 
 	protoMarkets := make([]*v1.Market, 0, len(markets))
@@ -49,15 +51,36 @@ func (s *Server) ViewMarkets(ctx context.Context, req *proto.ViewMarketsRequest)
 }
 
 func (s *Server) CreateMarket(ctx context.Context, req *proto.CreateMarketRequest) (*proto.CreateMarketResponse, error) {
-	//  TODO implement
+
+	newMarketName := req.GetName()
+	newMarketPermissionID, err := uuid.Parse(req.GetPermissionid())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
+	}
+
+	err = s.marketHandler.Createmarket(ctx, newMarketName, newMarketPermissionID)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, status.Error(codes.Internal, "internal error")
+	}
 
 	return nil, status.Error(codes.Unimplemented, "method is not implemented")
 }
 
-func (s *Server) DeleteMarket(context.Context, *proto.DeleteMarketRequest) (*emptypb.Empty, error) {
-	//  TODO implement
+func (s *Server) DeleteMarket(ctx context.Context, req *proto.DeleteMarketRequest) (*emptypb.Empty, error) {
 
-	return nil, status.Error(codes.Unimplemented, "method is not implemented")
+	toDeleteMarketID, err := uuid.Parse(req.GetId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
+	}
+
+	err = s.marketHandler.DeleteMarket(ctx, toDeleteMarketID)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, status.Error(codes.Internal, "internal error")
+	}
+
+	return &emptypb.Empty{}, nil
 }
 
 func (s *Server) UpdateMarket(context.Context, *proto.UpdateMarketRequest) (*emptypb.Empty, error) {

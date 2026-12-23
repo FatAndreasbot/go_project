@@ -7,9 +7,10 @@ import (
 )
 
 type Market struct {
-	ID        uuid.UUID
-	Name      string
-	Enabled   bool
-	DeletedAt time.Time
-	CreatedAt time.Time
+	ID                 uuid.UUID
+	RequiredPermission uuid.UUID
+	Name               string
+	Enabled            bool
+	DeletedAt          time.Time
+	CreatedAt          time.Time
 }
