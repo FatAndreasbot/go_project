@@ -15,5 +15,5 @@ type ServiceRequestHandler interface {
 	Getmarket(ctx context.Context, ID uuid.UUID) (*models.Market, error)
 	Createmarket(ctx context.Context, newMarketName string, marketPermission uuid.UUID) error
 	DeleteMarket(ctx context.Context, id uuid.UUID) error
-	UpdateMarket(ctx context.Context)
+	UpdateMarket(ctx context.Context, marketID uuid.UUID, newName *string, isEnabled *bool)
 }

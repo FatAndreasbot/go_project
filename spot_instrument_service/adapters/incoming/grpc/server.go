@@ -12,6 +12,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type Server struct {
@@ -27,12 +28,11 @@ func NewGRPCAdapter(marketHandler inbound.ServiceRequestHandler) *Server {
 }
 
 func (s *Server) ViewMarkets(ctx context.Context, req *proto.ViewMarketsRequest) (*proto.ViewMarketsResponse, error) {
-	cursor, err := protoCursorToDomainCursor(req.Cursor)
+	cursor, err := protoCursorToDomainCursor(req.GetCursor())
 	if err != nil {
 		zap.L().Error(err.Error())
 		return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
 	}
-
 	markets, cursor, err := s.marketHandler.ViewMarkets(ctx, cursor)
 	if err != nil {
 		zap.L().Error(err.Error())
@@ -83,20 +83,60 @@ func (s *Server) DeleteMarket(ctx context.Context, req *proto.DeleteMarketReques
 	return &emptypb.Empty{}, nil
 }
 
-func (s *Server) UpdateMarket(context.Context, *proto.UpdateMarketRequest) (*emptypb.Empty, error) {
-	//  TODO implement
+func (s *Server) UpdateMarket(ctx context.Context, req *proto.UpdateMarketRequest) (*emptypb.Empty, error) {
+
+	toUpdateMarketID, err := uuid.Parse(req.GetId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
+	}
+	req.GetEnabled()
+	s.marketHandler.UpdateMarket(ctx, toUpdateMarketID, req.NewName, req.Enabled)
 
 	return nil, status.Error(codes.Unimplemented, "method is not implemented")
 }
 
-func (s *Server) GetAllMarkets(context.Context, *proto.GetAllMarketsRequest) (*proto.GetAllMarketsResponse, error) {
-	//  TODO implement
+func (s *Server) GetAllMarkets(ctx context.Context, req *proto.GetAllMarketsRequest) (*proto.GetAllMarketsResponse, error) {
+	cursor, err := protoCursorToDomainCursor(req.Cursor)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
+	}
 
-	return nil, status.Error(codes.Unimplemented, "method is not implemented")
+	markets, cursor, err := s.marketHandler.GetMarkets(ctx, cursor)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, status.Error(codes.Internal, "internal Error")
+	}
+
+	protoMarkets := make([]*v1.Market, 0, len(markets))
+	for _, market := range markets {
+		protoMarkets = append(protoMarkets, domainMarketToProtoCursor(market))
+	}
+
+	return &proto.GetAllMarketsResponse{
+		Markets: protoMarkets,
+		Cursor:  domainCursorToProtoCursor(cursor),
+	}, nil
 }
 
-func (s *Server) GetMarket(context.Context, *proto.GetMarketRequest) (*proto.GetMarketResponse, error) {
-	//  TODO implement
+func (s *Server) GetMarket(ctx context.Context, req *proto.GetMarketRequest) (*proto.GetMarketResponse, error) {
+	marketID, err := uuid.Parse(req.GetId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
+	}
 
-	return nil, status.Error(codes.Unimplemented, "method is not implemented")
+	market, err := s.marketHandler.Getmarket(ctx, marketID)
+	if err != nil {
+		zap.L().Error(err.Error())
+		return nil, status.Error(codes.Internal, "internal Error")
+	}
+
+	return &proto.GetMarketResponse{
+		Markets: &v1.Market{
+			Id:        marketID.String(),
+			Name:      market.Name,
+			Enabled:   market.Enabled,
+			DeletedAt: timestamppb.New(market.DeletedAt),
+		},
+	}, nil
 }

@@ -10,6 +10,10 @@ import (
 )
 
 func protoCursorToDomainCursor(cursor *v1.PaginationCursor) (*auxillary_models.Cursor, error) {
+	if cursor == nil {
+		return nil, nil
+	}
+
 	cursorID, err := uuid.Parse(cursor.GetId())
 	if err != nil {
 		return nil, err
@@ -21,7 +25,12 @@ func protoCursorToDomainCursor(cursor *v1.PaginationCursor) (*auxillary_models.C
 	}, nil
 }
 
-func domainCursorToProtoCursor(cursor *auxillary_models.Cursor) *v1.PaginationCursor
+func domainCursorToProtoCursor(cursor *auxillary_models.Cursor) *v1.PaginationCursor {
+	return &v1.PaginationCursor{
+		CreatedAt: timestamppb.New(cursor.Timestamp),
+		Id:        cursor.ID.String(),
+	}
+}
 
 func domainMarketToProtoCursor(market *models.Market) *v1.Market {
 	return &v1.Market{
