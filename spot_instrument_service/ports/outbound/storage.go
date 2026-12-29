@@ -16,6 +16,6 @@ type MarketRepository interface {
 	Getmarkets(ctx context.Context, cursor *auxillary_models.Cursor) ([]*models.Market, *auxillary_models.Cursor, error)
 	GetMarket(ctx context.Context, id uuid.UUID) (*models.Market, error)
 	CreateMarket(ctx context.Context, marketData *models.MarketData) (*models.Market, error)
-
+	UpdateMarket(ctx context.Context, id uuid.UUID, marketData *models.MarketData) error
 	DeleteMarket(ctx context.Context, id uuid.UUID) error
 }

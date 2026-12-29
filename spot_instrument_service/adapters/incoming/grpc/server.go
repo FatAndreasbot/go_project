@@ -60,9 +60,9 @@ func (s *Server) CreateMarket(ctx context.Context, req *proto.CreateMarketReques
 	}
 
 	err = s.marketHandler.Createmarket(ctx, &models.MarketData{
-		Name:               newMarketName,
-		ReqiredPerminssion: newMarketPermissionID,
-		Enabled:            req.GetEnabled(),
+		Name:               &newMarketName,
+		ReqiredPerminssion: &newMarketPermissionID,
+		Enabled:            &req.Enabled,
 	})
 	if err != nil {
 		zap.L().Error(err.Error())
@@ -94,8 +94,24 @@ func (s *Server) UpdateMarket(ctx context.Context, req *proto.UpdateMarketReques
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
 	}
-	req.GetEnabled()
-	s.marketHandler.UpdateMarket(ctx, toUpdateMarketID, req.NewName, req.Enabled)
+
+	var reqPermission *uuid.UUID
+
+	if req.RequiredPermissionId == nil {
+		reqPermission = nil
+	} else {
+		permID, err := uuid.Parse(req.GetRequiredPermissionId())
+		if err != nil {
+			return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
+		}
+		reqPermission = &permID
+	}
+
+	s.marketHandler.UpdateMarket(ctx, toUpdateMarketID, &models.MarketData{
+		Name:               req.NewName,
+		Enabled:            req.Enabled,
+		ReqiredPerminssion: reqPermission,
+	})
 
 	return nil, status.Error(codes.Unimplemented, "method is not implemented")
 }

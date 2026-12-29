@@ -66,7 +66,6 @@ func (r *RequestHandler) Createmarket(ctx context.Context, marketData *models.Ma
 }
 
 func (r *RequestHandler) DeleteMarket(ctx context.Context, id uuid.UUID) error {
-
 	err := r.marketStorage.DeleteMarket(ctx, id)
 
 	if err != nil {
@@ -77,7 +76,13 @@ func (r *RequestHandler) DeleteMarket(ctx context.Context, id uuid.UUID) error {
 	return nil
 }
 
-func (r *RequestHandler) UpdateMarket(ctx context.Context, marketID uuid.UUID, newName *string, isEnabled *bool) error {
+func (r *RequestHandler) UpdateMarket(ctx context.Context, marketID uuid.UUID, marketData *models.MarketData) error {
+	err := r.marketStorage.UpdateMarket(ctx, marketID, marketData)
+	if err != nil {
+		zap.L().Error(err.Error())
+
+		return domainerrors.DBError
+	}
 	// TODO: Implement
-	return domainerrors.NotImplemented
+	return nil
 }

@@ -16,7 +16,7 @@ type Market struct {
 }
 
 type MarketData struct {
-	ReqiredPerminssion uuid.UUID
-	Name               string
-	Enabled            bool
+	ReqiredPerminssion *uuid.UUID
+	Name               *string
+	Enabled            *bool
 }
