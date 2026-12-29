@@ -14,3 +14,9 @@ type Market struct {
 	DeletedAt          time.Time
 	CreatedAt          time.Time
 }
+
+type MarketData struct {
+	ReqiredPerminssion uuid.UUID
+	Name               string
+	Enabled            bool
+}

@@ -42,6 +42,7 @@ message CreateMarketRequest{
   string permissionid = 2[
     (buf.validate.field).string.uuid = true
   ];
+  bool enabled = 3;
 }
 
 message DeleteMarketRequest{

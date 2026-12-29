@@ -5,6 +5,7 @@ import (
 	v1 "proto/common/v1"
 	proto "proto/spot_instrument_service/v1"
 	"spot_instrument_service/domain/domainerrors"
+	"spot_instrument_service/domain/models"
 	"spot_instrument_service/ports/inbound"
 
 	"github.com/google/uuid"
@@ -58,7 +59,11 @@ func (s *Server) CreateMarket(ctx context.Context, req *proto.CreateMarketReques
 		return nil, status.Error(codes.InvalidArgument, domainerrors.UUIDParsingError.Error())
 	}
 
-	err = s.marketHandler.Createmarket(ctx, newMarketName, newMarketPermissionID)
+	err = s.marketHandler.Createmarket(ctx, &models.MarketData{
+		Name:               newMarketName,
+		ReqiredPerminssion: newMarketPermissionID,
+		Enabled:            req.GetEnabled(),
+	})
 	if err != nil {
 		zap.L().Error(err.Error())
 		return nil, status.Error(codes.Internal, "internal error")
